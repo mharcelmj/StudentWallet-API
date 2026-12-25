@@ -1,0 +1,280 @@
+{
+  "info": {
+    "name": "StudentWallet API",
+    "_postman_id": "a4f3b9c1-8d2e-4f7a-9b1c-5e8d2a7f9012",
+    "description": "Postman collection for testing and demonstrating the StudentWallet API CRUD, filtering, and summary endpoints.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8000",
+      "type": "string"
+    },
+    {
+      "key": "expense_id",
+      "value": "1",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Create Expense",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 201 Created', function () {",
+              "    pm.response.to.have.status(201);",
+              "});",
+              "const data = pm.response.json();",
+              "if (data && data.id) {",
+              "    pm.collectionVariables.set('expense_id', String(data.id));",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Lunch\",\n  \"description\": \"Lunch at school canteen\",\n  \"amount\": 75.00,\n  \"category\": \"Food\",\n  \"payment_method\": \"Cash\",\n  \"expense_date\": \"2026-12-25\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/v1/expenses",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "expenses"
+          ]
+        },
+        "description": "Record a new student expense. Returns HTTP 201 and saves the returned expense ID to the `expense_id` collection variable."
+      }
+    },
+    {
+      "name": "2. Retrieve All Expenses",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200 OK', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Response is an array', function () {",
+              "    pm.expect(pm.response.json()).to.be.an('array');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/v1/expenses",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "expenses"
+          ]
+        },
+        "description": "Retrieve all recorded expenses."
+      }
+    },
+    {
+      "name": "3. Retrieve Single Expense",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200 OK', function () {",
+              "    pm.response.to.have.status(200);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/v1/expenses/{{expense_id}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "expenses",
+            "{{expense_id}}"
+          ]
+        },
+        "description": "Retrieve a single expense by ID."
+      }
+    },
+    {
+      "name": "4. Update Expense",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200 OK', function () {",
+              "    pm.response.to.have.status(200);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Lunch and Bottled Water\",\n  \"description\": \"Updated lunch total at school canteen\",\n  \"amount\": 90.00,\n  \"category\": \"Food\",\n  \"payment_method\": \"GCash\",\n  \"expense_date\": \"2026-12-25\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/v1/expenses/{{expense_id}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "expenses",
+            "{{expense_id}}"
+          ]
+        },
+        "description": "Update an existing expense record."
+      }
+    },
+    {
+      "name": "5. Filter Expenses by Category",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/v1/expenses?category=Food",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "expenses"
+          ],
+          "query": [
+            {
+              "key": "category",
+              "value": "Food"
+            }
+          ]
+        },
+        "description": "Filter recorded expenses by category."
+      }
+    },
+    {
+      "name": "6. Filter Expenses by Date",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/v1/expenses?expense_date=2026-12-25",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "expenses"
+          ],
+          "query": [
+            {
+              "key": "expense_date",
+              "value": "2026-12-25"
+            }
+          ]
+        },
+        "description": "Filter recorded expenses by exact date (YYYY-MM-DD)."
+      }
+    },
+    {
+      "name": "7. Expense Summary",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/v1/expenses/summary",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "expenses",
+            "summary"
+          ]
+        },
+        "description": "Retrieve total spending and breakdown by category."
+      }
+    },
+    {
+      "name": "8. Delete Expense",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200 OK', function () {",
+              "    pm.response.to.have.status(200);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/v1/expenses/{{expense_id}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "expenses",
+            "{{expense_id}}"
+          ]
+        },
+        "description": "Delete an expense record by ID."
+      }
+    }
+  ]
+}

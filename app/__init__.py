@@ -1,0 +1,1 @@
+"""StudentWallet API application package."""

@@ -1,0 +1,977 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "StudentWallet API",
+    "description": "A RESTful API for Student Expense Tracking and Budget Management. Helps students record, retrieve, filter, update, delete, and summarize their daily allowance and expenses.",
+    "contact": {
+      "name": "StudentWallet API"
+    },
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/api/v1/expenses": {
+      "post": {
+        "tags": [
+          "Expenses"
+        ],
+        "summary": "Add a new expense",
+        "description": "Create and persist a new student expense record.",
+        "operationId": "create_expense_api_v1_expenses_post",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExpenseCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Expense created successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExpenseResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request (e.g., invalid expense ID or invalid filter range).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "detail": "Expense ID must be a positive integer"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation error in request body or query parameters.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "detail": [
+                    {
+                      "type": "greater_than",
+                      "loc": [
+                        "body",
+                        "amount"
+                      ],
+                      "msg": "Input should be greater than 0",
+                      "input": -50
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Expenses"
+        ],
+        "summary": "Retrieve all expenses (with optional filters)",
+        "description": "Retrieve all recorded expenses, optionally filtered by category, date, or payment method.",
+        "operationId": "get_expenses_api_v1_expenses_get",
+        "parameters": [
+          {
+            "name": "category",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/ExpenseCategory"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Filter expenses by category (e.g., Food, Transportation).",
+              "title": "Category"
+            },
+            "description": "Filter expenses by category (e.g., Food, Transportation)."
+          },
+          {
+            "name": "expense_date",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Filter expenses by exact date (YYYY-MM-DD).",
+              "title": "Expense Date"
+            },
+            "description": "Filter expenses by exact date (YYYY-MM-DD)."
+          },
+          {
+            "name": "payment_method",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/PaymentMethod"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Filter expenses by payment method (e.g., Cash, GCash).",
+              "title": "Payment Method"
+            },
+            "description": "Filter expenses by payment method (e.g., Cash, GCash)."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of matching expenses returned.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ExpenseResponse"
+                  },
+                  "title": "Response Get Expenses Api V1 Expenses Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation error in request body or query parameters.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "detail": [
+                    {
+                      "type": "greater_than",
+                      "loc": [
+                        "body",
+                        "amount"
+                      ],
+                      "msg": "Input should be greater than 0",
+                      "input": -50
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/expenses/summary": {
+      "get": {
+        "tags": [
+          "Expenses"
+        ],
+        "summary": "Get total spending summary",
+        "description": "Calculate total spending and category breakdown across recorded expenses.",
+        "operationId": "get_expense_summary_api_v1_expenses_summary_get",
+        "parameters": [
+          {
+            "name": "expense_date",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional date filter (YYYY-MM-DD) for daily spending summary.",
+              "title": "Expense Date"
+            },
+            "description": "Optional date filter (YYYY-MM-DD) for daily spending summary."
+          },
+          {
+            "name": "payment_method",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/PaymentMethod"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional payment method filter.",
+              "title": "Payment Method"
+            },
+            "description": "Optional payment method filter."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Aggregated spending totals returned.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExpenseSummaryResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation error in request body or query parameters.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "detail": [
+                    {
+                      "type": "greater_than",
+                      "loc": [
+                        "body",
+                        "amount"
+                      ],
+                      "msg": "Input should be greater than 0",
+                      "input": -50
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/expenses/{expense_id}": {
+      "get": {
+        "tags": [
+          "Expenses"
+        ],
+        "summary": "Retrieve a single expense by ID",
+        "description": "Retrieve one expense record by its unique ID.",
+        "operationId": "get_expense_api_v1_expenses__expense_id__get",
+        "parameters": [
+          {
+            "name": "expense_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Expense Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Expense record found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExpenseResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request (e.g., invalid expense ID or invalid filter range).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "detail": "Expense ID must be a positive integer"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Expense not found.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "detail": "Expense not found"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Expenses"
+        ],
+        "summary": "Update an existing expense",
+        "description": "Replace the fields of an existing expense record.",
+        "operationId": "update_expense_api_v1_expenses__expense_id__put",
+        "parameters": [
+          {
+            "name": "expense_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Expense Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExpenseUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Expense updated successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExpenseResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request (e.g., invalid expense ID or invalid filter range).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "detail": "Expense ID must be a positive integer"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Expense not found.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "detail": "Expense not found"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation error in request body or query parameters.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "detail": [
+                    {
+                      "type": "greater_than",
+                      "loc": [
+                        "body",
+                        "amount"
+                      ],
+                      "msg": "Input should be greater than 0",
+                      "input": -50
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Expenses"
+        ],
+        "summary": "Delete an expense",
+        "description": "Permanently delete an expense record by its ID.",
+        "operationId": "delete_expense_api_v1_expenses__expense_id__delete",
+        "parameters": [
+          {
+            "name": "expense_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Expense Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Expense deleted successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeleteExpenseResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request (e.g., invalid expense ID or invalid filter range).",
+            "content": {
+              "application/json": {
+                "example": {
+                  "detail": "Expense ID must be a positive integer"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Expense not found.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "detail": "Expense not found"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/": {
+      "get": {
+        "tags": [
+          "Health"
+        ],
+        "summary": "API Welcome & Health Check",
+        "description": "Return basic API metadata and documentation links.",
+        "operationId": "root__get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "type": "object",
+                  "title": "Response Root  Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "CategoryBreakdown": {
+        "properties": {
+          "category": {
+            "type": "string",
+            "title": "Category",
+            "examples": [
+              "Food"
+            ]
+          },
+          "total_amount": {
+            "type": "number",
+            "title": "Total Amount",
+            "examples": [
+              350.0
+            ]
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count",
+            "examples": [
+              4
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "category",
+          "total_amount",
+          "count"
+        ],
+        "title": "CategoryBreakdown",
+        "description": "Total spending and transaction count for a single category."
+      },
+      "DeleteExpenseResponse": {
+        "properties": {
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "examples": [
+              "Expense deleted successfully"
+            ]
+          },
+          "id": {
+            "type": "integer",
+            "title": "Id",
+            "examples": [
+              1
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "message",
+          "id"
+        ],
+        "title": "DeleteExpenseResponse",
+        "description": "Schema returned when an expense is deleted."
+      },
+      "ErrorResponse": {
+        "properties": {
+          "detail": {
+            "type": "string",
+            "title": "Detail",
+            "description": "Human-readable explanation of the error.",
+            "examples": [
+              "Expense not found"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "detail"
+        ],
+        "title": "ErrorResponse",
+        "description": "Standard error payload returned for 400 and 404 responses."
+      },
+      "ExpenseCategory": {
+        "type": "string",
+        "enum": [
+          "Food",
+          "Transportation",
+          "School Supplies",
+          "Printing",
+          "Internet",
+          "Accommodation",
+          "Entertainment",
+          "Others"
+        ],
+        "title": "ExpenseCategory",
+        "description": "Supported student expense categories."
+      },
+      "ExpenseCreate": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 150,
+            "minLength": 1,
+            "title": "Title",
+            "description": "Short name of the expense (e.g., Lunch, Jeepney Fare).",
+            "examples": [
+              "Lunch"
+            ]
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description",
+            "description": "Optional notes or details about the expense.",
+            "examples": [
+              "Lunch at school canteen"
+            ]
+          },
+          "amount": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Amount",
+            "description": "Expense amount in PHP (must be greater than 0, up to 2 decimal places).",
+            "examples": [
+              75.0
+            ]
+          },
+          "category": {
+            "$ref": "#/components/schemas/ExpenseCategory",
+            "description": "Category of the expense.",
+            "examples": [
+              "Food"
+            ]
+          },
+          "payment_method": {
+            "$ref": "#/components/schemas/PaymentMethod",
+            "description": "Payment method used.",
+            "examples": [
+              "Cash"
+            ]
+          },
+          "expense_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Expense Date",
+            "description": "Date the expense occurred (YYYY-MM-DD).",
+            "examples": [
+              "2026-12-25"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "title",
+          "amount",
+          "category",
+          "payment_method",
+          "expense_date"
+        ],
+        "title": "ExpenseCreate",
+        "description": "Schema for creating a new expense (`POST /api/v1/expenses`).",
+        "example": {
+          "amount": 75.0,
+          "category": "Food",
+          "description": "Lunch at school canteen",
+          "expense_date": "2026-12-25",
+          "payment_method": "Cash",
+          "title": "Lunch"
+        }
+      },
+      "ExpenseResponse": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 150,
+            "minLength": 1,
+            "title": "Title",
+            "description": "Short name of the expense (e.g., Lunch, Jeepney Fare).",
+            "examples": [
+              "Lunch"
+            ]
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description",
+            "description": "Optional notes or details about the expense.",
+            "examples": [
+              "Lunch at school canteen"
+            ]
+          },
+          "amount": {
+            "type": "number",
+            "title": "Amount",
+            "description": "Expense amount in PHP (must be greater than 0, up to 2 decimal places).",
+            "examples": [
+              75.0
+            ]
+          },
+          "category": {
+            "$ref": "#/components/schemas/ExpenseCategory",
+            "description": "Category of the expense.",
+            "examples": [
+              "Food"
+            ]
+          },
+          "payment_method": {
+            "$ref": "#/components/schemas/PaymentMethod",
+            "description": "Payment method used.",
+            "examples": [
+              "Cash"
+            ]
+          },
+          "expense_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Expense Date",
+            "description": "Date the expense occurred (YYYY-MM-DD).",
+            "examples": [
+              "2026-12-25"
+            ]
+          },
+          "id": {
+            "type": "integer",
+            "title": "Id",
+            "description": "Unique expense identifier.",
+            "examples": [
+              1
+            ]
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At",
+            "description": "Timestamp when the record was created.",
+            "examples": [
+              "2026-12-25T10:30:00"
+            ]
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At",
+            "description": "Timestamp when the record was last updated.",
+            "examples": [
+              "2026-12-25T10:30:00"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "title",
+          "amount",
+          "category",
+          "payment_method",
+          "expense_date",
+          "id",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "ExpenseResponse",
+        "description": "Schema returned for a single expense record."
+      },
+      "ExpenseSummaryResponse": {
+        "properties": {
+          "total_expenses": {
+            "type": "number",
+            "title": "Total Expenses",
+            "description": "Sum of all matching expenses.",
+            "examples": [
+              850.0
+            ]
+          },
+          "expense_count": {
+            "type": "integer",
+            "title": "Expense Count",
+            "description": "Number of matching expense records.",
+            "examples": [
+              8
+            ]
+          },
+          "by_category": {
+            "items": {
+              "$ref": "#/components/schemas/CategoryBreakdown"
+            },
+            "type": "array",
+            "title": "By Category",
+            "description": "Spending breakdown grouped by expense category."
+          }
+        },
+        "type": "object",
+        "required": [
+          "total_expenses",
+          "expense_count"
+        ],
+        "title": "ExpenseSummaryResponse",
+        "description": "Aggregated spending summary across recorded expenses."
+      },
+      "ExpenseUpdate": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 150,
+            "minLength": 1,
+            "title": "Title",
+            "description": "Short name of the expense (e.g., Lunch, Jeepney Fare).",
+            "examples": [
+              "Lunch"
+            ]
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description",
+            "description": "Optional notes or details about the expense.",
+            "examples": [
+              "Lunch at school canteen"
+            ]
+          },
+          "amount": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Amount",
+            "description": "Expense amount in PHP (must be greater than 0, up to 2 decimal places).",
+            "examples": [
+              75.0
+            ]
+          },
+          "category": {
+            "$ref": "#/components/schemas/ExpenseCategory",
+            "description": "Category of the expense.",
+            "examples": [
+              "Food"
+            ]
+          },
+          "payment_method": {
+            "$ref": "#/components/schemas/PaymentMethod",
+            "description": "Payment method used.",
+            "examples": [
+              "Cash"
+            ]
+          },
+          "expense_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Expense Date",
+            "description": "Date the expense occurred (YYYY-MM-DD).",
+            "examples": [
+              "2026-12-25"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "title",
+          "amount",
+          "category",
+          "payment_method",
+          "expense_date"
+        ],
+        "title": "ExpenseUpdate",
+        "description": "Schema for updating an existing expense (`PUT /api/v1/expenses/{id}`).",
+        "example": {
+          "amount": 90.0,
+          "category": "Food",
+          "description": "Updated lunch total at school canteen",
+          "expense_date": "2026-12-25",
+          "payment_method": "GCash",
+          "title": "Lunch and Bottled Water"
+        }
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "PaymentMethod": {
+        "type": "string",
+        "enum": [
+          "Cash",
+          "GCash",
+          "Bank Transfer",
+          "Others"
+        ],
+        "title": "PaymentMethod",
+        "description": "Supported payment methods."
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    }
+  }
+}
