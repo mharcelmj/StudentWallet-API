@@ -2,6 +2,13 @@
 
 **StudentWallet API: A RESTful API for Student Expense Tracking and Budget Management**
 
+- **Live Deployed API:** https://studentwallet-api.onrender.com
+- **Live Swagger UI (Interactive Docs):** https://studentwallet-api.onrender.com/docs
+- **Live ReDoc:** https://studentwallet-api.onrender.com/redoc
+- **GitHub Repository:** https://github.com/mharcelmj/StudentWallet-API
+
+> *Note: Hosted on Render's free tier backed by Supabase PostgreSQL — if the service has been idle, the first request may take ~30–50 seconds to wake up.*
+
 ## 1. Project Overview & Problem Statement
 
 Many students struggle to manage their daily allowance because they do not consistently track their expenses across food, transportation, school supplies, printing, and other daily costs. Manual expense recording can lead to inaccurate records, overspending, and difficulty monitoring remaining budgets.
