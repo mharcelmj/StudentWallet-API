@@ -172,6 +172,7 @@ StudentWallet-API/
 
 | Method | Endpoint | Description | Success Code |
 | :--- | :--- | :--- | :--- |
+| `GET` | `/` | API welcome message and documentation links | `200 OK` |
 | `POST` | `/api/v1/expenses` | Create a new expense | `201 Created` |
 | `GET` | `/api/v1/expenses` | Retrieve all expenses (optional filters: `?category=`, `?expense_date=`, `?payment_method=`) | `200 OK` |
 | `GET` | `/api/v1/expenses/summary` | Retrieve total spending and category breakdown | `200 OK` |

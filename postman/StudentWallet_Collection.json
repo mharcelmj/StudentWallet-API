@@ -19,6 +19,36 @@
   ],
   "item": [
     {
+      "name": "0. Health Check (API Welcome)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200 OK', function () {",
+              "    pm.response.to.have.status(200);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            ""
+          ]
+        },
+        "description": "Verify the API is online and view documentation links."
+      }
+    },
+    {
       "name": "1. Create Expense",
       "event": [
         {
